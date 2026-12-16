@@ -7,7 +7,7 @@
 I erased my Mac after forgetting my password. Every time my connection dropped, the installer seemed to restart the download. I downloaded the **IPSW** (macOS and firmware archive) once, booted a second laptop into Ubuntu Live and **installed macOS 26.6.2 on my M4 Air** over a USB-C data cable.
 
 - **Option 6 erases the entire Mac.** Apple signing still requires internet.
-- The [original script](archive/m4-prep-v8.sh) completed the restore. The [general-purpose script](mac-restore.sh) is experimental.
+- I used an earlier revision for the restore. The current [script](mac-restore.sh) has only been tested in simulation for the restore itself.
 
 [Enter DFU](#dfu) · [Run the script](#run) · [Troubleshooting](#help)
 
@@ -19,7 +19,7 @@ I erased my Mac after forgetting my password. Every time my connection dropped, 
 ## What actually worked
 
 <details>
-<summary>Tested hardware, software and differences between scripts</summary>
+<summary>Tested hardware and software</summary>
 
 | One completed restore | Configuration |
 | --- | --- |
@@ -27,12 +27,10 @@ I erased my Mac after forgetting my password. Every time my connection dropped, 
 | Host | MSI Katana 15 B13VFK, booted into Try Ubuntu |
 | Live image | `ubuntu-25.04-desktop-amd64.iso` |
 | Local archive | `UniversalMac_26.6.2_25G83_Restore.ipsw` · 19,772,231,540 bytes |
-| Result | macOS 26.6.2 (25G83) installed with [v8](archive/m4-prep-v8.sh) |
+| Result | macOS 26.6.2 (25G83) installed successfully |
 | USB | Direct USB-C data cable. DFU confirmed via Debug USB (KIS) during troubleshooting |
 
 [Ubuntu 25.04 reached end of life](https://lists.ubuntu.com/archives/ubuntu-announce/2026-January/000320.html). Its package repositories may fail. Prefer a supported Ubuntu amd64 live image for a new attempt. Other Ubuntu releases, Mac models and builds have no confirmed restore here. Apple may stop signing an older build.
-
-**[The general-purpose script](mac-restore.sh) is experimental.** It adds a grouped color menu, previews other Mac archives and requires a checksum before erase. Its manifest reader was checked against the real 25G83 archive. Menu and restore paths were simulated with stand-in tools, including cancellation, signing failure, multiple devices and concurrent runs. No physical restore has been performed with this script. The archived v8 checks the original name and size in the menu and leaves hashing to the user.
 
 </details>
 
@@ -101,7 +99,7 @@ Stop on any failed check. Keep power and USB connected through completion. Check
 <summary>Troubleshooting signing, terminal output and logs</summary>
 
 - **TSS error** — My diagnostic probe hit certificate error 19 with Ubuntu trust. The Apple root worked. Option 7 runs the probe alone. HTTP 200 with TSS 94 means the deliberately incomplete request got a response, without proving that Apple will sign the build. Option 9 removes this version's added root with `REMOVE`. A persistent session can retain trust changes.
-- **Missing output** — An early logger used `log` as an awk variable and failed. v8 moved the restore into an interactive terminal and added a terminal self-test. A display error cannot tell you whether the restore process stopped.
+- **Missing output** — Check whether `idevicerestore` is still running before retrying.
 - **Diagnostics** — Option 5 shows logs. Review them for serial numbers, ECIDs (device identifiers), paths and account details before sharing. Filtering is best effort. Option 0 exits.
 
 </details>
