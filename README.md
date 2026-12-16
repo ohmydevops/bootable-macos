@@ -16,7 +16,7 @@ I didn’t have my recovery key and couldn’t reset my password. After I erased
 
 **Restoring erases everything on your Mac.** If you forgot your password, [try resetting it first](https://support.apple.com/en-us/102633). Back up important files before erasing. You may still need your Apple Account to activate the Mac.
 
-I used version 8 of the script. The current version has only been tested in simulation.
+I have only tested the script published here in simulation.
 
 ## 1. Preparation
 
@@ -65,7 +65,7 @@ Keep power and USB connected until the program finishes and the Mac shows the se
 <details>
 <summary>How I restored macOS 26.6.2 on my M4 MacBook Air using Ubuntu 25.04</summary>
 
-I booted my MSI Katana 15 from a USB stick, chose **Try Ubuntu** and used version 8 of my script to restore my Mac from a local IPSW file. The restore completed over a direct USB-C connection.
+I booted my MSI Katana 15 from a USB stick, chose **Try Ubuntu** and connected my Mac directly over USB-C. I then ran my script to restore macOS from a local IPSW file.
 
 | Component | What I used |
 | --- | --- |

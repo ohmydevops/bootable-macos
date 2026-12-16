@@ -5,7 +5,7 @@ export LC_ALL=C
 unset USBMUXD_SOCKET_ADDRESS
 umask 077
 USER=${USER:-$(id -un)}
-base="$HOME/mac-restore-v9"
+base="$HOME/mac-restore"
 prefix="$base/local"
 export PATH="$prefix/bin:$prefix/sbin:$PATH"
 export PKG_CONFIG_PATH="$prefix/lib/pkgconfig"

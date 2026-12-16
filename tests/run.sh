@@ -10,8 +10,8 @@ cp mac-restore.sh "$tmp/original.sh"
 cd "$tmp"
 export HOME="$tmp/home" USER=test PATH="$tmp/fake:/usr/bin:/bin"
 unset MAC_IPSW_SHA256 PG BASH_ENV
-mkdir -p "$HOME/Desktop/My Passport" "$HOME/mac-restore-v9/local/bin" fake
-bin="$HOME/mac-restore-v9/local/bin"
+mkdir -p "$HOME/Desktop/My Passport" "$HOME/mac-restore/local/bin" fake
+bin="$HOME/mac-restore/local/bin"
 f="$HOME/Desktop/My Passport/UniversalMac_mock_Restore.ipsw"
 echo fixture > "$f"
 export MAC_IPSW_SHA256=$(sha256sum < "$f" | cut -d" " -f1)
@@ -32,7 +32,7 @@ cat >fake/sudo <<'EOF'
 if [[ $1 == -v ]]; then exit 0; fi
 if [[ $1 == timeout && $2 == 15 ]]; then shift 2; fi
 case "$1" in
-  "$HOME/mac-restore-v9/local/bin/irecovery"|"$HOME/mac-restore-v9/local/bin/idevicerestore") exec "$@" ;;
+  "$HOME/mac-restore/local/bin/irecovery"|"$HOME/mac-restore/local/bin/idevicerestore") exec "$@" ;;
   *) exit 99 ;;
 esac
 EOF
@@ -73,8 +73,8 @@ if bash test.sh 6 >/dev/null; then exit 15; fi
 export USB=1881
 run_flow 'ERASE MAC'
 grep -q DONE "out-$USB" || { cat "out-$USB"; exit 11; }
-grep -q DONE "$HOME/mac-restore-v9/log/restore.log"
-! grep -q example-secret "$HOME/mac-restore-v9/log/restore.log" || exit 12
+grep -q DONE "$HOME/mac-restore/log/restore.log"
+! grep -q example-secret "$HOME/mac-restore/log/restore.log" || exit 12
 USB=f014
 run_flow 'ERASE MAC'
 grep -q 'Tool exit 1' "out-$USB"
