@@ -22,7 +22,7 @@ I used an earlier script. The current version has only been tested in simulation
 
 - **Download the Mac restore file.** Its name ends in `.ipsw`. Choose a version from Apple that fits your model and that Apple still approves for installation. Save it on a drive you can open in Ubuntu.
 - **Start a 64-bit Intel or AMD PC from an [Ubuntu USB stick](https://ubuntu.com/desktop/docs/en/latest/how-to/create-a-bootable-usb-stick/).** Choose **Try Ubuntu** to use it without installing it. Connect to Wi-Fi.
-- Save [the restore script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/main/mac-restore.sh) as `mac-restore.sh` in any folder you like.
+- In Ubuntu’s **Files** app, open the folder containing the restore file. Save [the restore script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/main/mac-restore.sh) in Ubuntu’s **Downloads** folder. If your browser shows the code, press **Ctrl + S** and save it as `mac-restore.sh`.
 
 <a id="dfu"></a>
 
@@ -44,10 +44,10 @@ Put the Mac in **DFU mode** so the laptop can reach it before macOS starts. Find
 
 ## 3. Start the restore from Ubuntu
 
-In Ubuntu, open the folder containing `mac-restore.sh`. Right-click an empty space in the folder and choose **Open in Terminal**. Type the command below and press Enter.
+On the PC, press **Ctrl + Alt + T**. Copy the command below, paste it into the window with **Ctrl + Shift + V**, then press Enter.
 
 ```bash
-bash ./mac-restore.sh
+bash ~/Downloads/mac-restore.sh
 ```
 
 - If asked to install tools on Ubuntu, type `y` and press Enter.

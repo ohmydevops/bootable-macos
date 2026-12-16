@@ -26,7 +26,7 @@
 
 - **فایل نصب مک را بگیرید.** نام این فایل به <code dir="ltr">.ipsw</code> ختم می‌شود. نسخه‌ای را از اپل بگیرید که با مدل مک شما سازگار باشد و اپل هنوز نصبش را تأیید کند. فایل را جایی ذخیره کنید که از اوبونتو به آن دسترسی داشته باشید.
 - **با [فلش اوبونتو](https://ubuntu.com/desktop/docs/en/latest/how-to/create-a-bootable-usb-stick/) لپ‌تاپ را روشن کنید.** گزینهٔ <strong dir="ltr">Try Ubuntu</strong> را بزنید تا بدون نصب اوبونتو وارد آن شوید. به اینترنت وصل شوید.
-- [برنامهٔ ریستور](https://raw.githubusercontent.com/ohmydevops/bootable-macos/main/mac-restore.sh) را با نام <code dir="ltr">mac-restore.sh</code> در هر پوشه‌ای که می‌خواهید ذخیره کنید.
+- در برنامهٔ <strong dir="ltr">Files</strong> پوشهٔ فایل نصب مک را باز کنید. بعد [برنامهٔ ریستور](https://raw.githubusercontent.com/ohmydevops/bootable-macos/main/mac-restore.sh) را در پوشهٔ <strong dir="ltr">Downloads</strong> اوبونتو ذخیره کنید. اگر متن برنامه در مرورگر باز شد، <code dir="ltr">Ctrl + S</code> را بزنید و نام فایل را <code dir="ltr">mac-restore.sh</code> بگذارید.
 
 <a id="dfu"></a>
 
@@ -50,14 +50,14 @@
 
 ## ۳. نصب را از اوبونتو شروع کنید
 
-در اوبونتو پوشه‌ای را باز کنید که فایل <code dir="ltr">mac-restore.sh</code> در آن است. روی فضای خالی پوشه راست‌کلیک کنید و <strong dir="ltr">Open in Terminal</strong> را بزنید. دستور زیر را وارد کنید و اینتر بزنید.
+روی لپ‌تاپ دوم <code dir="ltr">Ctrl + Alt + T</code> را بزنید. در پنجره‌ای که باز می‌شود، دستور زیر را با <code dir="ltr">Ctrl + Shift + V</code> بچسبانید و اینتر بزنید.
 
 </div>
 
 <div dir="ltr" align="left">
 
 ```bash
-bash ./mac-restore.sh
+bash ~/Downloads/mac-restore.sh
 ```
 
 </div>
