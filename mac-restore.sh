@@ -1,5 +1,5 @@
 #!/usr/bin/env bash
-# Ubuntu amd64. Only interactive menu option 6 can start a destructive restore.
+# Ubuntu amd64. The guided restore requires explicit confirmation on a terminal.
 set -Eeuo pipefail
 export LC_ALL=C
 unset USBMUXD_SOCKET_ADDRESS
@@ -27,7 +27,7 @@ usb(){
     case "$id" in
       05ac:f014) echo "$id Port DFU";;
       05ac:1227) echo "$id DFU";;
-      05ac:1881) echo "$id Debug USB (KIS). Step 3 must confirm DFU.";;
+      05ac:1881) echo "$id Debug USB (KIS). irecovery must confirm DFU.";;
       05ac:128[0-3]) echo "$id Recovery";;
       05ac:1905) echo "$id Mac USB / NCM";;
       *) echo "$id Other Apple USB device";;
@@ -197,7 +197,7 @@ find_ipsw(){
     done < <(find "${roots[@]}" -type f -iname '*.ipsw' -readable -print0 2>/dev/null)
   fi
   if (( ! ${#paths[@]} )); then
-    echo "Open your drive in Files, then retry 4. Or enter the full IPSW path."
+    echo "Open your drive in Files and enter the full IPSW path."
     echo "Path (Enter to cancel):"
     read -r path || return 1
     [[ -n $path ]] || return 1
@@ -219,35 +219,6 @@ find_ipsw(){
   printf 'Selected file: %s\n' "$path"
   echo "Keep the drive connected."
 }
-clean_log(){
-  sed -u -E 's#(https?://)[^/@ ]+@#\1[hidden]@#g; s/(ECID|UDID|serial([ _-]?number)?|SRNM|iSerial|password|token)[[:space:]:=]+[^[:space:]]+/[hidden]/Ig; s/[a-fA-F0-9]{12,}/[hidden]/g; s/([[:alnum:]]{10,})-[[:alnum:]]{12,}/[hidden]/g'
-}
-run_step(){
-  local step=$1 file rc
-  mkdir -p "$base/log" || return 1
-  file="$base/log/step-$step.log"
-  {
-    echo "Step $step | $(date -u '+%F %T UTC') | $(uname -m)"
-    if [[ -r /etc/os-release ]]; then grep '^PRETTY_NAME=' /etc/os-release; fi
-    df -h "$base" | awk 'NR==2 {print "Available space: " $4}'
-  } >"$file"
-  bash "$0" "$step" 2>&1 | clean_log | tee -a "$file"
-  local -a codes=("${PIPESTATUS[@]}")
-  rc=${codes[0]}
-  if (( codes[1] || codes[2] )); then echo "Log write failed."; return 1; fi
-  echo "Exit code: $rc" >>"$file"
-  if (( rc != 0 )); then
-    echo "========== PHOTO: STEP $step FAILED =========="
-    head -n 3 "$file"
-    tail -n +4 "$file" | tail -n 13
-    echo "Full step log: $file"
-    echo "==========================================="
-    read -r -p "Take a photo now. Press Enter for menu. " ignored || true
-  fi
-  return "$rc"
-}
-# Restore is intentionally outside the logging pipeline. The upstream tool
-# needs interactive stdin AND stdout for its own confirmation prompt.
 single_target(){
   local ids
   ids=$(lsusb | awk 'tolower($6) ~ /^05ac:/ {print tolower($6)}')
@@ -277,18 +248,23 @@ restore_mac(){
   local verified_ipsw='' detected_mode='' target_id='' before reply rc
   [[ -t 0 && -t 1 ]] || fail "Use an interactive Ubuntu terminal."
   check_platform
-  command -v script >/dev/null || fail "Run step 2 first."
   mkdir -p "$base/log"
   exec 9>"$base/restore.lock"
-  flock -n 9 || fail "Restore menu already open."
+  flock -n 9 || fail "Another session is active."
   no_other_restore
+  echo "MAC RESTORE  /  Ubuntu • experimental"
+  echo "Keep both laptops powered. Disconnect all other Apple devices."
+  echo "Nothing will be erased until you type ERASE MAC."
+  if [[ ! -x $prefix/bin/idevicerestore || ! -x $prefix/bin/irecovery ]]; then
+    echo "Setup installs Ubuntu packages with sudo and builds the USB tools."
+    read -r -p "Install tools on this PC? [y/N] " reply || return 1
+    case "$reply" in y|Y|yes|YES) ;; *) echo "Cancelled."; return 0;; esac
+    bash "$0" setup 9>&- </dev/null || fail "Setup failed. See $base/log. No restore started."
+  fi
   test_console
-  echo "6 - FULL ERASE of the connected Mac. Disconnect every other Apple device."
-  echo "Use AC power and a stable internet connection. Do not disconnect during restore."
+  echo "Checking the Mac over USB..."
   single_target
   before=$target_id
-  [[ -x $prefix/bin/idevicerestore ]] || fail "Run step 2 first."
-  find_ipsw restore || fail "No IPSW selected."
   check
   single_target
   [[ $before == "$target_id" ]] || fail "USB mode changed. Check the target."
@@ -296,10 +272,14 @@ restore_mac(){
     "05ac:f014/Port DFU Mode"|"05ac:1227/DFU Mode"|"05ac:1881/DFU Mode via Debug USB (KIS)") ;;
     *) fail "USB and irecovery modes disagree.";;
   esac
+  echo "Looking for the restore file..."
+  find_ipsw restore || fail "No IPSW selected."
+  single_target
+  [[ $before == "$target_id" ]] || fail "USB mode changed. Check the target."
   echo "Target: one Apple USB device ($target_id, $detected_mode)."
   echo "USB mode alone cannot identify the model. Confirm the only device is the intended Mac."
   echo "This will ERASE the Mac. Firmware writing may start immediately."
-  printf 'Command: sudo %q --logfile=NONE --erase %q\n' "$prefix/bin/idevicerestore" "$verified_ipsw"
+  printf 'Selected IPSW: %q\n' "$verified_ipsw"
   read -r -p "Type ERASE MAC to proceed. Anything else cancels: " reply || return 1
   [[ $reply == 'ERASE MAC' ]] || { echo "Cancelled."; return 0; }
   single_target
@@ -308,7 +288,7 @@ restore_mac(){
   no_other_restore
   socket_ok || fail "usbmuxd disconnected."
   mkdir -p "$base/log"
-  local summary="$base/log/step-6.log"
+  local summary="$base/log/restore.log"
   echo "Restore attempt $(date -u)" > "$summary"
   echo "If prompted, type YES only to confirm erase. Do not unplug either device."
   # util-linux script keeps a terminal for the upstream prompts while filtering
@@ -325,7 +305,7 @@ restore_mac(){
   if (( rc || status[1] || status[2] )); then
     tail -n 8 "$summary" || true
     echo "Tool exit $rc / filter ${status[1]} / log ${status[2]}. Do not retry automatically."
-    echo "See option 5, log 6. Check the Mac screen first."
+    echo "See $summary. Check the Mac screen first."
     return 1
   fi
   echo "Exit 0. Check for DONE and the Mac setup screen before disconnecting."
@@ -396,62 +376,14 @@ if a!="reply":
     sys.exit("Check your clock, network and Ubuntu trust store. Keep TLS verification enabled.")
 PYNET
 }
-show_menu(){
-  local accent='' danger='' reset=''
-  if [[ -t 1 && -z ${NO_COLOR+x} && ${TERM:-dumb} != dumb ]]; then
-    accent=$'\033[1;36m'; danger=$'\033[1;31m'; reset=$'\033[0m'
-  fi
-  cat <<HELP
-
-  ${accent}MAC RESTORE  /  experimental  •  Ubuntu amd64${reset}
-  ──────────────────────────────────────────────────
-  ${accent}PREPARE${reset}   Work down this list. Stop on any error.
-   1   Identify USB mode
-   2   Install dependencies and build tools
-   3   Check connection and terminal
-   4   Preview local IPSW and supported models
-
-  ${danger}ERASE${reset}     Only after backup and all checks
-   6   Verify selection, then ERASE and restore Mac
-
-  ${accent}TOOLS${reset}     5 Logs   7 Network test
-   0   Exit
+usage(){
+  cat <<'HELP'
+Run: bash mac-restore.sh
+  Guided setup, connection check and file selection.
+  Typing ERASE MAC authorizes a full erase. Press Enter to cancel.
+Diagnostics: usb | watch | selftest | network | hash FILE | find | check
+Tools: setup | prep (prepare only)
 HELP
-}
-menu(){
-  local n
-  while true; do
-    show_menu
-    read -r -p "Choose: " n || return 0
-    case "$n" in
-      0) return 0;;
-      6)
-        set +e
-        ( set -Eeuo pipefail; restore_mac )
-        local result=$?
-        set -e
-        echo "Step 6 exited ($result). No retry. Review the screen first."
-        read -r -p "Press Enter to return to menu. " ignored || return 0;;
-      5)
-        read -r -p "Log for step (1-4, 6-7): " n || return 0
-        if [[ $n =~ ^[1-467]$ && -f $base/log/step-$n.log ]]; then
-          if command -v less >/dev/null; then less "$base/log/step-$n.log"; else more "$base/log/step-$n.log"; fi
-        else echo "No log for this step yet."; fi;;
-      1|2|3|4|7)
-        if run_step "$n"; then
-          case "$n" in
-            1) echo "Only for Port DFU, DFU or KIS, continue to 2.";;
-            2) echo "Next: 3";;
-            3) echo "Only for confirmed DFU (including KIS) or Port DFU, continue to 4.";;
-            4) echo "If all checks passed: 6 erases and restores the Mac.";;
-            7) read -r -p "Enter for menu. " ignored || true;;
-          esac
-        else
-          echo "Step $n did not finish. Check the message above before retrying."
-        fi;;
-      *) echo "Enter a number from 0 to 7.";;
-    esac
-  done
 }
 case ${1:-} in
   prep)
@@ -468,15 +400,15 @@ case ${1:-} in
     echo "[3/3] Testing connection"
     check
     ;;
-  1|usb) usb;;
+  usb) usb;;
   watch) while true; do usb || true; sleep 2; done;;
   hash) hash_file "${2:-}";;
-  2|setup) trap 'echo "Setup failed. Check $base/log/ and retry setup." >&2' ERR; setup;;
-  3|check) no_other_restore; test_console; check;;
-  4|find) find_ipsw;;
+  setup) trap 'echo "Setup failed. Check $base/log/ and retry setup." >&2' ERR; setup;;
+  check) no_other_restore; test_console; check;;
+  find) find_ipsw;;
   selftest) test_console;;
-  7|network) network_test;;
-  ""|menu) menu;;
-  -h|--help|help) show_menu;;
-  *) show_menu; exit 2;;
+  network) network_test;;
+  "") restore_mac;;
+  -h|--help|help) usage;;
+  *) usage; exit 2;;
 esac

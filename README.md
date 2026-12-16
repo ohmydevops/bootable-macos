@@ -14,25 +14,15 @@ I’d forgotten my login password and had no recovery key. When I couldn’t res
 
 ![Illustration of the Ubuntu PC building tools on the left and the connected Mac with a black screen on the right](docs/setup.png)
 
-*Illustration of the setup. Follow the menu numbers below.*
+*Illustration of the setup. Your terminal may look different.*
 
-**Before you start:** If you only forgot your password, [try resetting it first](https://support.apple.com/en-us/102633). **Option 6 erases all data.** Back up first. Activation Lock still applies. I used an earlier script. The current [script](mac-restore.sh) has only completed simulated restores.
-
-<a id="run"></a>
+**Before you start:** If you only forgot your password, [try resetting it first](https://support.apple.com/en-us/102633). **Restoring erases all data.** Back up first. Activation Lock still applies. I used an earlier script. The current [script](mac-restore.sh) has only completed simulated restores.
 
 ## 1. Prepare the PC
 
 - Boot a 64-bit Intel or AMD PC from an [Ubuntu USB stick](https://ubuntu.com/tutorials/try-ubuntu-before-you-install). Choose **Try Ubuntu** to leave Windows installed. Connect to Wi-Fi.
 - Download Apple’s **IPSW** (the restore file) for your Mac and a build Apple still signs. Open its drive in Ubuntu’s **Files** app.
 - Save [mac-restore.sh](https://raw.githubusercontent.com/ohmydevops/bootable-macos/main/mac-restore.sh) in **Downloads**. Review it first. It installs packages and runs tools with administrator access.
-
-Press **Ctrl + Alt + T** on the PC and run these lines in order. Stop if the self-test fails.
-
-```bash
-cd ~/Downloads
-bash mac-restore.sh selftest
-bash mac-restore.sh
-```
 
 <a id="dfu"></a>
 
@@ -50,18 +40,23 @@ Plug both laptops into power. Use MagSafe on the Air. Disconnect other Apple dev
 
 The screen should stay black. If you see the Apple logo or Options, stop. Check the port and [Apple’s key sequence](https://support.apple.com/en-us/108900).
 
-## 3. Check the connection, then restore
+<a id="run"></a>
 
-On the PC, type one menu number at a time and press Enter. **Stop if any check fails.**
+## 3. Run the script
 
-- **1** — If `lsusb` is missing, run 2 and repeat 1. Look for DFU, Port DFU or Debug USB (KIS).
-- **2** — Install and build the tools. Wait for the menu to return.
-- **3** — Confirm DFU or Port DFU. For KIS, look for `DFU Mode via Debug USB (KIS)`. Stop on Recovery.
-- **4** — Check the file, build and model. The script cannot identify your exact Mac automatically.
+On the Ubuntu PC, press **Ctrl + Alt + T** to open Terminal and run this command.
 
-**6 erases the Mac.** Check the selected file and device again. Type `ERASE MAC` only when ready. Writing can start immediately. If the tool also asks for `YES`, that confirms erasure too.
+```bash
+bash ~/Downloads/mac-restore.sh
+```
 
-Keep both laptops powered and connected until the tool finishes and the Mac shows the setup screen. If it fails, check the logs before trying again.
+If tools are missing, type `y` to approve installation on the PC. The script tests the terminal, checks the Mac’s USB mode and looks for the IPSW. If it finds several files, choose one by number. If it finds none, enter the full path.
+
+**Pause before erasing.** Make sure only the intended Mac is connected. Review the build and supported models. The script cannot identify the exact Mac automatically. Press Enter to cancel if unsure.
+
+Type `ERASE MAC` to erase and reinstall. Writing may start immediately. If the restore tool asks for a second confirmation, type `YES`.
+
+Keep both laptops powered and connected until the tool finishes and the Mac shows the setup screen. Check the log before retrying a failed restore.
 
 <a id="help"></a>
 
@@ -70,9 +65,9 @@ Keep both laptops powered and connected until the tool finishes and the Mac show
 <details>
 <summary>Troubleshooting signing, terminal output and logs</summary>
 
-- **Apple signing** — Option 7 tests connectivity only. Check the clock and network if it fails. A reply does not guarantee signing.
+- **Apple signing** — Run `bash ~/Downloads/mac-restore.sh network` to test connectivity. Check the clock and network if it fails. A reply does not guarantee signing.
 - **Missing output** — Check whether `idevicerestore` is still running before retrying.
-- **Diagnostics** — Option 5 shows logs. Review them for serial numbers, ECIDs (device identifiers), paths and account details before sharing. Filtering is best effort. Option 0 exits.
+- **Diagnostics** — Find the restore log at `~/mac-restore-v9/log/restore.log`. Review it for serial numbers, ECIDs (device identifiers), paths and account details before sharing. Filtering is best effort.
 
 </details>
 
@@ -82,9 +77,9 @@ Keep both laptops powered and connected until the tool finishes and the Mac show
 | USB ID | Meaning and next check |
 | --- | --- |
 | `05ac:1905` | Mac USB networking. The cable carried data, but this was Startup Options in my case. |
-| `05ac:f014` | Port DFU, an intermediate mode. Require `Port DFU Mode` in step 3. |
-| `05ac:1227` | Standard DFU. Confirm with step 3. |
-| `05ac:1881` | Debug USB (KIS). Continue only if step 3 reports `DFU Mode via Debug USB (KIS)`. |
+| `05ac:f014` | Port DFU, an intermediate mode. Require `Port DFU Mode`. |
+| `05ac:1227` | Standard DFU. The script checks this automatically. |
+| `05ac:1881` | Debug USB (KIS). Continue only if the script reports `DFU Mode via Debug USB (KIS)`. |
 | `05ac:1280–1283` | Recovery. Stop here. The erase flow expects DFU or Port DFU. |
 
 </details>

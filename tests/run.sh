@@ -16,7 +16,7 @@ f="$HOME/Desktop/My Passport/UniversalMac_mock_Restore.ipsw"
 echo fixture > "$f"
 export MAC_IPSW_SHA256=$(sha256sum < "$f" | cut -d" " -f1)
 printf '#!/bin/bash\ncat >/dev/null\necho ManifestPreview\n' > fake/python3
-sed -e '/^check_platform(){/a\  return 0' -e '/^socket_ok(){/a\  return 0' \
+sed -e '/^setup(){/a\  echo MOCK_SETUP; exit 42' -e '/^check_platform(){/a\  return 0' -e '/^socket_ok(){/a\  return 0' \
   -e 's@"/media/$USER" "/run/media/$USER" /mnt@"$HOME/fixtures"@' original.sh > test.sh
 cat >fake/lsusb <<'EOF'
 #!/bin/bash
@@ -60,9 +60,9 @@ echo DONE
 EOF
 chmod +x fake/* "$bin"/*
 export SHELL=/bin/bash
-run_menu(){
-  { printf '6\n'; sleep 0.4; printf '%s\n' "$1"; sleep 0.8; printf 'YES\n\n0\n'; sleep .4; } | timeout 9 script -qefc 'bash test.sh' /dev/null > "out-$USB" || true
-  grep -E 'MOCK START|Step 6 exited|STOP:|Terminal and|DFU Mode|exit [0-9]|DONE|Cancelled|TSS request|failed|not found' "out-$USB" || true
+run_flow(){
+  { sleep 0.4; printf '%s\n' "$1"; sleep 0.8; printf 'YES\n'; sleep .4; } | timeout 9 script -qefc 'bash test.sh' /dev/null > "out-$USB" || true
+  grep -E 'MOCK START|MOCK_SETUP|STOP:|Terminal and|DFU Mode|exit [0-9]|DONE|Cancelled|TSS request|failed|not found' "out-$USB" || true
   if grep -q example-secret "out-$USB"; then exit 5; fi
 }
 bash test.sh hash "$f" | grep -q 'SHA-256 MATCH'
@@ -71,33 +71,40 @@ unset MAC_IPSW_SHA256
 bash test.sh hash "$f" | grep -q 'SHA-256:'
 if bash test.sh 6 >/dev/null; then exit 15; fi
 export USB=1881
-run_menu 'ERASE MAC'
+run_flow 'ERASE MAC'
 grep -q DONE "out-$USB" || { cat "out-$USB"; exit 11; }
-grep -q DONE "$HOME/mac-restore-v9/log/step-6.log"
-! grep -q example-secret "$HOME/mac-restore-v9/log/step-6.log" || exit 12
+grep -q DONE "$HOME/mac-restore-v9/log/restore.log"
+! grep -q example-secret "$HOME/mac-restore-v9/log/restore.log" || exit 12
 USB=f014
-run_menu 'ERASE MAC'
+run_flow 'ERASE MAC'
 grep -q 'Tool exit 1' "out-$USB"
 USB=1227
-run_menu 'ERASE MAC'
+run_flow 'ERASE MAC'
 grep -q DONE "out-$USB"
-run_menu 'cancel'
+run_flow 'cancel'
 grep -q Cancelled "out-$USB"
 if grep -q 'MOCK START' "out-$USB"; then exit 6; fi
 USB=multi
-run_menu 'ERASE MAC'
+run_flow 'ERASE MAC'
 grep -q 'Connect only' "out-$USB"
 grep -q 'MOCK START' "out-$USB" && exit 16
 bash test.sh selftest
-printf '0\n' | bash test.sh >/dev/null
 USB=1881
-printf '1\n3\n4\n0\n' | bash test.sh > menu
-grep -E 'Terminal and privacy|via Debug USB|ManifestPreview|05ac:1881|Step .*failed' menu
-grep -q 'Terminal and privacy filter: OK' menu
-grep -q 'DFU Mode via Debug USB (KIS)' menu
-grep -q 'ManifestPreview' menu
+bash test.sh check > checks
+bash test.sh find >> checks
+grep -q 'Terminal and privacy filter: OK' checks
+grep -q 'DFU Mode via Debug USB (KIS)' checks
+grep -q 'ManifestPreview' checks
 export PG=0
-run_menu 'ERASE MAC'
+run_flow 'ERASE MAC'
 grep -q 'Another restore process exists' "out-$USB"
 if grep -q 'MOCK START' "out-$USB"; then exit 13; fi
+unset PG
+mv "$bin/irecovery" "$bin/irecovery.disabled"
+run_flow 'n'
+grep -q Cancelled "out-$USB"
+if grep -Eq 'MOCK_SETUP|MOCK START' "out-$USB"; then exit 17; fi
+run_flow 'y'
+grep -q 'Setup failed' "out-$USB"
+if grep -q 'MOCK START' "out-$USB"; then exit 18; fi
 echo ALL_TESTS_PASSED
