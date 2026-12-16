@@ -82,13 +82,7 @@ bash mac-restore.sh selftest
 bash mac-restore.sh
 ```
 
-**SHA-256** is a fingerprint for comparing file contents. For `UniversalMac_26.6.2_25G83_Restore.ipsw`, the script uses the digest I verified during my restore.
-
-```text
-885503b7f4b06609e9a512f2befd40f59730640a3f1233e3892d60affdd51c95
-```
-
-For another build, set `export MAC_IPSW_SHA256='…'` with its 64 hexadecimal digits from a trusted independent source **before launching**. A matching digest alone cannot establish compatibility or signing. The script does not identify the exact model automatically.
+For builds other than `25G83`, export `MAC_IPSW_SHA256` with the matching SHA-256 from a trusted source before running the script.
 
 | Order | Menu action |
 | --- | --- |
