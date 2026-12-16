@@ -4,7 +4,11 @@
 
 ## TL;DR
 
-I erased my Mac after forgetting my password. Every time my connection dropped, the installer seemed to restart the download. I downloaded the **IPSW** (macOS and firmware archive) once, booted a second laptop into Ubuntu Live and **installed macOS 26.6.2 on my M4 Air** over a USB-C data cable.
+I forgot my MacBook login password and didn’t have my recovery key. I couldn’t reset the password, so I had to erase the Mac and reinstall macOS.
+
+That’s where I got stuck. My internet kept cutting out, and the installer didn’t show how much it had downloaded. Every time I tried again, it looked like the download was starting from scratch.
+
+I didn’t have another Mac handy, but I did have a Windows laptop. Could I download the installer separately and restore the Mac from Linux? I downloaded Apple’s **IPSW** restore file once, booted the laptop from an Ubuntu Live USB stick and connected it to the Mac with an ordinary USB-C data cable. **It worked. I installed macOS 26.6.2 on my M4 MacBook Air.**
 
 - **Option 6 erases the entire Mac.** Apple signing still requires internet.
 - I used an earlier revision for the restore. The current [script](mac-restore.sh) has only been tested in simulation for the restore itself.
