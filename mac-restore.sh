@@ -253,7 +253,7 @@ restore_mac(){
   flock -n 9 || fail "Another session is active."
   no_other_restore
   echo "MAC RESTORE  /  Ubuntu • experimental"
-  echo "Keep both laptops powered. Disconnect all other Apple devices."
+  echo "Keep both computers powered. Disconnect all other Apple devices."
   echo "Nothing will be erased until you type ERASE MAC."
   if [[ ! -x $prefix/bin/idevicerestore || ! -x $prefix/bin/irecovery ]]; then
     echo "Setup installs Ubuntu packages with sudo and builds the USB tools."

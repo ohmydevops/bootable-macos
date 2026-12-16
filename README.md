@@ -18,19 +18,21 @@ I didn’t have my recovery key and couldn’t reset my password. After I erased
 
 I used an earlier script. The current version has only been tested in simulation.
 
-## 1. Get the Windows laptop ready
+## 1. Preparation
+
+You’ll need a desktop or laptop with a 64-bit Intel or AMD processor, internet access and a USB-C cable that supports both charging and data. The restore runs in Ubuntu.
 
 - **Download the Mac restore file.** Its name ends in `.ipsw`. Choose a version from Apple that fits your model and that Apple still approves for installation. Save it on a drive you can open in Ubuntu.
-- **Start a 64-bit Intel or AMD PC from an [Ubuntu USB stick](https://ubuntu.com/desktop/docs/en/latest/how-to/create-a-bootable-usb-stick/).** Choose **Try Ubuntu** to use it without installing it. Connect to Wi-Fi.
+- **Start Ubuntu.** If it’s already installed, sign in. Otherwise start the computer from an [Ubuntu USB stick](https://ubuntu.com/desktop/docs/en/latest/how-to/create-a-bootable-usb-stick/) and choose **Try Ubuntu** to use it without installing it. Connect to the internet.
 - In Ubuntu’s **Files** app, open the folder containing the restore file. Save [the restore script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/main/mac-restore.sh) in Ubuntu’s **Downloads** folder. If your browser shows the code, press **Ctrl + S** and save it as `mac-restore.sh`.
 
 <a id="dfu"></a>
 
-## 2. Connect the Mac
+## 2. Connect the Mac and enter DFU mode
 
-Plug both laptops into power and disconnect other Apple devices. Use a USB-C cable that supports both charging and data. On the 2025 Air, use the **USB-C port farther from the magnetic charging port**. [Check the port on other models](https://support.apple.com/en-us/120694).
+Plug both computers into power, disconnect other Apple devices and connect the computers directly over USB-C. On the 2025 Air, use the **USB-C port farther from the magnetic charging port**. [Check the port on other models](https://support.apple.com/en-us/120694).
 
-Put the Mac in **DFU mode** so the laptop can reach it before macOS starts. Find the four highlighted keys first.
+Put the Mac in **DFU mode** so the computer can reach it before macOS starts. Find the four highlighted keys first.
 
 <img src="docs/keyboard.png" width="660" alt="Left Control, left Option and right Shift in yellow. Touch ID at top right in blue.">
 
