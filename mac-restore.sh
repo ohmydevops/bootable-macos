@@ -13,7 +13,6 @@ export LD_LIBRARY_PATH="$prefix/lib"
 export LDFLAGS="-L$prefix/lib -Wl,-rpath,$prefix/lib"
 export CPPFLAGS="-I$prefix/include"
 export CFLAGS="-O2" CXXFLAGS="-O2"
-expected=885503b7f4b06609e9a512f2befd40f59730640a3f1233e3892d60affdd51c95
 fail(){ echo "STOP: $*" >&2; exit 1; }
 check_platform(){
   [[ $EUID != 0 ]] || fail "Run as the normal live user, without sudo."
@@ -37,7 +36,11 @@ usb(){
 }
 inspect_ipsw(){
   python3 -I - "$1" <<'PYINFO'
-import plistlib,sys,zipfile,re
+import plistlib,sys,zipfile,re,os
+name=os.path.basename(sys.argv[1])
+match=re.search(r"_(\d+(?:\.\d+)*)_([0-9]+[a-z][0-9]+[a-z]?)_Restore\.ipsw$",name,re.I)
+if match: print("Filename: macOS",*match.groups())
+else: print("Warning: unfamiliar filename. Reading archive instead.")
 try:
     with zipfile.ZipFile(sys.argv[1]) as z:
         info=z.getinfo("BuildManifest.plist")
@@ -49,6 +52,8 @@ try:
             v=m[key]
             if not re.fullmatch(r"[a-zA-Z0-9.]{1,32}",v): raise ValueError
             print(key,v)
+        if match and match.groups() != (m["ProductVersion"],m["ProductBuildVersion"]):
+            print("Warning: filename differs from archive. Use the archive details above.")
         print("Models listed:",", ".join(x for x in models if re.fullmatch(r"[A-Za-z0-9,]+",x)))
 except Exception:
     sys.exit("Cannot read a supported Mac BuildManifest.plist")
@@ -57,13 +62,26 @@ PYINFO
 hash_file(){
   local path=$1 digest=${MAC_IPSW_SHA256:-} result
   [[ -f $path && -r $path ]] || fail "Provide a readable IPSW path."
-  if [[ ${path##*/} == UniversalMac_26.6.2_25G83_Restore.ipsw ]]; then
-    digest=$expected
+  if [[ -z $digest && ${2:-} == restore ]]; then
+    echo "Notice: no reference SHA-256 supplied. File contents not verified."
+    return 0
   fi
-  [[ $digest =~ ^[a-fA-F0-9]{64}$ ]] || fail "Export MAC_IPSW_SHA256 with a trusted SHA-256 for this build."
+  if [[ -n $digest && ! $digest =~ ^[a-fA-F0-9]{64}$ ]]; then
+    echo "Warning: invalid reference SHA-256. File contents not verified."
+    [[ ${2:-} == restore ]] || return 1
+    return 0
+  fi
   echo "Checking SHA-256. Large files can take several minutes."
   result=$(sha256sum < "$path") || fail "Read error."
-  [[ ${result%% *} == "${digest,,}" ]] || fail "SHA-256 mismatch."
+  if [[ -z $digest ]]; then printf 'SHA-256: %s\n' "${result%% *}"; return 0; fi
+  if [[ ${result%% *} != "${digest,,}" ]]; then
+    echo "WARNING: SHA-256 mismatch. This may be a damaged or different file."
+    [[ ${2:-} == restore ]] || return 1
+    local answer
+    read -r -p "Recommended: cancel and check your download. Type CONTINUE to accept this risk: " answer || return 1
+    [[ $answer == CONTINUE ]] || fail "Cancelled before erase."
+    return 0
+  fi
   echo "SHA-256 MATCH"
 }
 setup(){
@@ -176,7 +194,7 @@ find_ipsw(){
     while IFS= read -r -d '' path; do
       paths+=("$path")
       printf '%d) %q\n' "${#paths[@]}" "$path"
-    done < <(find "${roots[@]}" -type f -iname 'UniversalMac*_Restore.ipsw' -readable -print0 2>/dev/null)
+    done < <(find "${roots[@]}" -type f -iname '*.ipsw' -readable -print0 2>/dev/null)
   fi
   if (( ! ${#paths[@]} )); then
     echo "Open your drive in Files, then retry 4. Or enter the full IPSW path."
@@ -192,11 +210,11 @@ find_ipsw(){
     path=${paths[pick-1]}
   fi
   path=$(realpath -e -- "$path") || fail "Invalid file path."
-  [[ -f $path && -r $path && $path == *.ipsw && $path != *[[:cntrl:]]* ]] || fail "Expected a readable .ipsw file."
+  [[ -f $path && -r $path && ${path,,} == *.ipsw && $path != *[[:cntrl:]]* ]] || fail "Expected a readable .ipsw file."
   file_stamp=$(stat -Lc '%d:%i:%s:%y:%z' -- "$path")
   inspect_ipsw "$path" || fail "Invalid Mac IPSW."
   echo "Check model compatibility and signing before erase."
-  if [[ ${1:-} == restore ]]; then hash_file "$path"; fi
+  if [[ ${1:-} == restore ]]; then hash_file "$path" restore || fail "File check cancelled."; fi
   verified_ipsw="$path"
   printf 'Selected file: %s\n' "$path"
   echo "Keep the drive connected."
@@ -315,40 +333,36 @@ restore_mac(){
 network_test(){
   command -v python3 >/dev/null || fail "python3 missing"
   timeout 55 python3 -I -u - "${1:-test}" <<'PYNET'
-import ssl,socket,datetime,http.client,re,hashlib,os,sys
-root="""-----BEGIN CERTIFICATE-----
-MIIEuzCCA6OgAwIBAgIBAjANBgkqhkiG9w0BAQUFADBiMQswCQYDVQQGEwJVUzET
-MBEGA1UEChMKQXBwbGUgSW5jLjEmMCQGA1UECxMdQXBwbGUgQ2VydGlmaWNhdGlv
-biBBdXRob3JpdHkxFjAUBgNVBAMTDUFwcGxlIFJvb3QgQ0EwHhcNMDYwNDI1MjE0
-MDM2WhcNMzUwMjA5MjE0MDM2WjBiMQswCQYDVQQGEwJVUzETMBEGA1UEChMKQXBw
-bGUgSW5jLjEmMCQGA1UECxMdQXBwbGUgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkx
-FjAUBgNVBAMTDUFwcGxlIFJvb3QgQ0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAw
-ggEKAoIBAQDkkakJH5HbHkdQ6wXtXnmELes2oldMVeyLGYne+Uts9QerIjAC6Bg+
-+FAJ039BqJj50cpmnCRrEdCju+QbKsMflZ56DKRHi1vUFjczy8QPTc4UadHJGXL1
-XQ7Vf1+b8iUDulWPTV0N8WQ1IxVLFVkds5T39pyez1C6wVhQZ48ItCD3y6wsIG9w
-tj8BMIy3Q88PnT3zK0koGsj+zrW5DtleHNbLPbU6rfQPDgCSC7EhFi501TwN22IW
-q6NxkkdTVcGvL0Gz+PvjcM3mo0xFfh9Ma1CWQYnEdGILEINBhzOKgbEwWOxaBDKM
-aLOPHd5lc/9nXmW8Sdh2nzMUZaF3lMktAgMBAAGjggF6MIIBdjAOBgNVHQ8BAf8E
-BAMCAQYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUK9BpR5R2Cf70a40uQKb3
-R01/CF4wHwYDVR0jBBgwFoAUK9BpR5R2Cf70a40uQKb3R01/CF4wggERBgNVHSAE
-ggEIMIIBBDCCAQAGCSqGSIb3Y2QFATCB8jAqBggrBgEFBQcCARYeaHR0cHM6Ly93
-d3cuYXBwbGUuY29tL2FwcGxlY2EvMIHDBggrBgEFBQcCAjCBthqBs1JlbGlhbmNl
-IG9uIHRoaXMgY2VydGlmaWNhdGUgYnkgYW55IHBhcnR5IGFzc3VtZXMgYWNjZXB0
-YW5jZSBvZiB0aGUgdGhlbiBhcHBsaWNhYmxlIHN0YW5kYXJkIHRlcm1zIGFuZCBj
-b25kaXRpb25zIG9mIHVzZSwgY2VydGlmaWNhdGUgcG9saWN5IGFuZCBjZXJ0aWZp
-Y2F0aW9uIHByYWN0aWNlIHN0YXRlbWVudHMuMA0GCSqGSIb3DQEBBQUAA4IBAQBc
-NplMLXi37Yyb3PN3m/J20ncwT8EfhYOFG5k9RzfyqZtAjizUsZAS2L70c5vu0mQP
-y3lPNNiiPvl4/2vIB+x9OYOLUyDTOMSxv5pPCmv/K/xZpwUJfBdAVhEedNO3iyM7
-R6PVbyTi69G3cN8PReEnyvFteO3ntRcXqNx+IjXKJdXZD9Zr1KIkIxH3oayPc4Fg
-xhtbCS+SsvhESPBgOJ4V9T0mZyCKM2r3DYLP3uujL/lTaltkwGMzd/c6ByxW69oP
-IQ7aunMZT7XZNn/Bh1XZp5m5MkL72NVxnn6hUrcbvZNCJBIqxw8dtk2cXmPIS4AX
-UKqK1drk/NAJBzewdXUh
------END CERTIFICATE-----"""
-if hashlib.sha256(ssl.PEM_cert_to_DER_cert(root)).hexdigest()!="b0b1730ecbc7ff4505142c49f1295e6eda6bcaed7e2c68c5be91b5a11001f024":
-    raise SystemExit("Apple root fingerprint mismatch")
-if sys.argv[1]=="pem":
-    print(root)
-    sys.exit(0)
+import ssl,socket,datetime,http.client,re,os,sys
+# Disabled legacy root. Use only the system trust store.
+# -----BEGIN CERTIFICATE-----
+# MIIEuzCCA6OgAwIBAgIBAjANBgkqhkiG9w0BAQUFADBiMQswCQYDVQQGEwJVUzET
+# MBEGA1UEChMKQXBwbGUgSW5jLjEmMCQGA1UECxMdQXBwbGUgQ2VydGlmaWNhdGlv
+# biBBdXRob3JpdHkxFjAUBgNVBAMTDUFwcGxlIFJvb3QgQ0EwHhcNMDYwNDI1MjE0
+# MDM2WhcNMzUwMjA5MjE0MDM2WjBiMQswCQYDVQQGEwJVUzETMBEGA1UEChMKQXBw
+# bGUgSW5jLjEmMCQGA1UECxMdQXBwbGUgQ2VydGlmaWNhdGlvbiBBdXRob3JpdHkx
+# FjAUBgNVBAMTDUFwcGxlIFJvb3QgQ0EwggEiMA0GCSqGSIb3DQEBAQUAA4IBDwAw
+# ggEKAoIBAQDkkakJH5HbHkdQ6wXtXnmELes2oldMVeyLGYne+Uts9QerIjAC6Bg+
+# +FAJ039BqJj50cpmnCRrEdCju+QbKsMflZ56DKRHi1vUFjczy8QPTc4UadHJGXL1
+# XQ7Vf1+b8iUDulWPTV0N8WQ1IxVLFVkds5T39pyez1C6wVhQZ48ItCD3y6wsIG9w
+# tj8BMIy3Q88PnT3zK0koGsj+zrW5DtleHNbLPbU6rfQPDgCSC7EhFi501TwN22IW
+# q6NxkkdTVcGvL0Gz+PvjcM3mo0xFfh9Ma1CWQYnEdGILEINBhzOKgbEwWOxaBDKM
+# aLOPHd5lc/9nXmW8Sdh2nzMUZaF3lMktAgMBAAGjggF6MIIBdjAOBgNVHQ8BAf8E
+# BAMCAQYwDwYDVR0TAQH/BAUwAwEB/zAdBgNVHQ4EFgQUK9BpR5R2Cf70a40uQKb3
+# R01/CF4wHwYDVR0jBBgwFoAUK9BpR5R2Cf70a40uQKb3R01/CF4wggERBgNVHSAE
+# ggEIMIIBBDCCAQAGCSqGSIb3Y2QFATCB8jAqBggrBgEFBQcCARYeaHR0cHM6Ly93
+# d3cuYXBwbGUuY29tL2FwcGxlY2EvMIHDBggrBgEFBQcCAjCBthqBs1JlbGlhbmNl
+# IG9uIHRoaXMgY2VydGlmaWNhdGUgYnkgYW55IHBhcnR5IGFzc3VtZXMgYWNjZXB0
+# YW5jZSBvZiB0aGUgdGhlbiBhcHBsaWNhYmxlIHN0YW5kYXJkIHRlcm1zIGFuZCBj
+# b25kaXRpb25zIG9mIHVzZSwgY2VydGlmaWNhdGUgcG9saWN5IGFuZCBjZXJ0aWZp
+# Y2F0aW9uIHByYWN0aWNlIHN0YXRlbWVudHMuMA0GCSqGSIb3DQEBBQUAA4IBAQBc
+# NplMLXi37Yyb3PN3m/J20ncwT8EfhYOFG5k9RzfyqZtAjizUsZAS2L70c5vu0mQP
+# y3lPNNiiPvl4/2vIB+x9OYOLUyDTOMSxv5pPCmv/K/xZpwUJfBdAVhEedNO3iyM7
+# R6PVbyTi69G3cN8PReEnyvFteO3ntRcXqNx+IjXKJdXZD9Zr1KIkIxH3oayPc4Fg
+# xhtbCS+SsvhESPBgOJ4V9T0mZyCKM2r3DYLP3uujL/lTaltkwGMzd/c6ByxW69oP
+# IQ7aunMZT7XZNn/Bh1XZp5m5MkL72NVxnn6hUrcbvZNCJBIqxw8dtk2cXmPIS4AX
+# UKqK1drk/NAJBzewdXUh
+# -----END CERTIFICATE-----
 host="gs.apple.com"
 print("UTC:",datetime.datetime.now(datetime.timezone.utc).isoformat(timespec="seconds"))
 print("Direct TSS test only. No Mac data. No restore.")
@@ -377,48 +391,10 @@ def test(name,ctx):
         return "network"
     finally: c.close()
 a=test("Ubuntu CA:",ssl.create_default_context(cafile="/etc/ssl/certs/ca-certificates.crt"))
-b=test("Apple CA:",ssl.create_default_context(cadata=root))
-print("Test data is incomplete by design. STATUS 94 is NOT a verdict on this Mac.")
-if a=="reply": print("TSS reachable with default trust. Real signing is untested.")
-elif a=="trust" and b=="reply": print("TRUST ISSUE: Apple CA works. Use 8 to fix Ubuntu trust.")
-elif b=="reply": print("Apple CA reached TSS. Check the first result before restore.")
-else: print("No confirmed Apple CA reply. Check time and Wi-Fi, try a hotspot and repeat 7.")
-if sys.argv[1]=="probe":
-    sys.exit(0 if a=="reply" else 42 if a=="trust" and b=="reply" else 1)
+print("This tests reachability only. Real signing is untested.")
+if a!="reply":
+    sys.exit("Check your clock, network and Ubuntu trust store. Keep TLS verification enabled.")
 PYNET
-}
-manage_ca(){
-  check_platform
-  local ca=/usr/local/share/ca-certificates/mac-restore-apple-root.crt reply rc
-  local cert
-  command -v update-ca-certificates >/dev/null || fail "Missing ca-certificates. Run step 2."
-  cert=$(network_test pem) || fail "Cannot verify Apple root."
-  [[ -n $cert && ! -L $ca ]] || fail "Unexpected certificate path or content."
-  if [[ $1 == remove ]]; then
-    [[ -f $ca ]] || { echo "No certificate installed by this script."; return 0; }
-    cmp -s "$ca" <(printf '%s\n' "$cert") || fail "Certificate differs. Not removing it."
-    echo "Remove only mac-restore-apple-root.crt from Ubuntu? Type REMOVE or press Enter to cancel."
-    read -r reply || return 1
-    [[ $reply == REMOVE ]] || { echo "Cancelled."; return 0; }
-    sudo rm -- "$ca"
-    sudo update-ca-certificates
-    echo "Removed the local Apple root file and refreshed Ubuntu trust."
-    return 0
-  fi
-  if network_test probe; then echo "TSS reachable. No change. Next: 1."; return 0
-  else rc=$?; fi
-  [[ $rc == 42 ]] || fail "No verified trust-only failure. Nothing installed."
-  [[ ! -e $ca ]] || fail "Certificate file exists. Nothing overwritten."
-  echo "This adds Apple Root CA (2006) to Ubuntu SYSTEM-WIDE trust."
-  echo "Use only in Try Ubuntu. Persistent sessions can retain it. Option 9 removes it."
-  echo "Type INSTALL to add it or press Enter to cancel."
-  read -r reply || return 1
-  [[ $reply == INSTALL ]] || { echo "Cancelled."; return 0; }
-  printf '%s\n' "$cert" | sudo install -m 0644 -o root -g root /dev/stdin "$ca"
-  sudo update-ca-certificates
-  echo "Checking Ubuntu trust again..."
-  if network_test probe; then echo "Ubuntu TSS TLS OK. Next: 1."
-  else fail "TLS test still failed. Do not restore. Option 9 removes the certificate."; fi
 }
 show_menu(){
   local accent='' danger='' reset=''
@@ -430,16 +406,15 @@ show_menu(){
   ${accent}MAC RESTORE  /  experimental  •  Ubuntu amd64${reset}
   ──────────────────────────────────────────────────
   ${accent}PREPARE${reset}   Work down this list. Stop on any error.
-   8   Check Apple signing service / optional CA fix
    1   Identify USB mode
    2   Install dependencies and build tools
    3   Check connection and terminal
    4   Preview local IPSW and supported models
 
   ${danger}ERASE${reset}     Only after backup and all checks
-   6   Verify SHA-256, then ERASE and restore Mac
+   6   Verify selection, then ERASE and restore Mac
 
-  ${accent}TOOLS${reset}     5 Logs   7 Network test   9 Remove CA
+  ${accent}TOOLS${reset}     5 Logs   7 Network test
    0   Exit
 HELP
 }
@@ -458,23 +433,23 @@ menu(){
         echo "Step 6 exited ($result). No retry. Review the screen first."
         read -r -p "Press Enter to return to menu. " ignored || return 0;;
       5)
-        read -r -p "Log for step (1-4, 6-9): " n || return 0
-        if [[ $n =~ ^[1-46-9]$ && -f $base/log/step-$n.log ]]; then
+        read -r -p "Log for step (1-4, 6-7): " n || return 0
+        if [[ $n =~ ^[1-467]$ && -f $base/log/step-$n.log ]]; then
           if command -v less >/dev/null; then less "$base/log/step-$n.log"; else more "$base/log/step-$n.log"; fi
         else echo "No log for this step yet."; fi;;
-      1|2|3|4|7|8|9)
+      1|2|3|4|7)
         if run_step "$n"; then
           case "$n" in
             1) echo "Only for Port DFU, DFU or KIS, continue to 2.";;
             2) echo "Next: 3";;
             3) echo "Only for confirmed DFU (including KIS) or Port DFU, continue to 4.";;
             4) echo "If all checks passed: 6 erases and restores the Mac.";;
-            7|8|9) read -r -p "Enter for menu. " ignored || true;;
+            7) read -r -p "Enter for menu. " ignored || true;;
           esac
         else
           echo "Step $n did not finish. Check the message above before retrying."
         fi;;
-      *) echo "Enter a number from 0 to 9.";;
+      *) echo "Enter a number from 0 to 7.";;
     esac
   done
 }
@@ -501,8 +476,6 @@ case ${1:-} in
   4|find) find_ipsw;;
   selftest) test_console;;
   7|network) network_test;;
-  8) manage_ca add;;
-  9) manage_ca remove;;
   ""|menu) menu;;
   -h|--help|help) show_menu;;
   *) show_menu; exit 2;;
