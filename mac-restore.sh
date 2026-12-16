@@ -427,7 +427,7 @@ show_menu(){
   fi
   cat <<HELP
 
-  ${accent}MAC RESTORE  /  v9 experimental  •  Ubuntu amd64${reset}
+  ${accent}MAC RESTORE  /  experimental  •  Ubuntu amd64${reset}
   ──────────────────────────────────────────────────
   ${accent}PREPARE${reset}   Work down this list. Stop on any error.
    8   Check Apple signing service / optional CA fix
