@@ -16,7 +16,7 @@ I didn’t have my recovery key and couldn’t reset my password. After I erased
 
 **Restoring erases everything on your Mac.** If you forgot your password, [try resetting it first](https://support.apple.com/en-us/102633). Back up important files before erasing. You may still need your Apple Account to activate the Mac.
 
-I used an earlier script. The current version has only been tested in simulation.
+I used version 8 of the script. The current version has only been tested in simulation.
 
 ## 1. Preparation
 
@@ -63,15 +63,17 @@ Keep power and USB connected until the program finishes and the Mac shows the se
 ## Common questions
 
 <details>
-<summary>Which setup worked?</summary>
+<summary>How I restored macOS 26.6.2 on my M4 MacBook Air using Ubuntu 25.04</summary>
 
-| Device or file | Configuration |
+I booted my MSI Katana 15 from a USB stick, chose **Try Ubuntu** and used version 8 of my script to restore my Mac from a local IPSW file. The restore completed over a direct USB-C connection.
+
+| Component | What I used |
 | --- | --- |
-| Target | 13-inch MacBook Air, M4 (2025) |
-| Host | MSI Katana 15 B13VFK, booted into Try Ubuntu |
-| Live image | `ubuntu-25.04-desktop-amd64.iso` |
-| Local archive | `UniversalMac_26.6.2_25G83_Restore.ipsw` · 19,772,231,540 bytes |
-| Result | macOS 26.6.2 (25G83) installed successfully |
+| Mac | 13-inch MacBook Air, M4 (2025) |
+| PC | MSI Katana 15 B13VFK |
+| Ubuntu Live | `ubuntu-25.04-desktop-amd64.iso` |
+| Restore file | `UniversalMac_26.6.2_25G83_Restore.ipsw` · 19,772,231,540 bytes |
+| Installed OS | macOS 26.6.2 (build 25G83) |
 | USB | Direct USB-C data cable. DFU confirmed via Debug USB (KIS) during troubleshooting |
 
 [Ubuntu 25.04 is no longer supported](https://lists.ubuntu.com/archives/ubuntu-announce/2026-January/000320.html). Choose a supported release for a new attempt. I haven’t tested other models or releases.

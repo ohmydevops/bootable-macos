@@ -18,7 +18,7 @@
 
 **این روش همهٔ اطلاعات مک را پاک می‌کند.** اگر فقط رمز را فراموش کرده‌اید، اول [بازیابی رمز](https://support.apple.com/en-us/102633) را امتحان کنید. قبل از پاک کردن مک، از فایل‌های مهمتان نسخهٔ پشتیبان بگیرید. ممکن است برای فعال‌سازی دوباره به حساب اپل خودتان نیاز داشته باشید.
 
-من با نسخهٔ قبلی برنامه نصب را انجام دادم. نسخهٔ فعلی فقط در شبیه‌سازی آزمایش شده است.
+من با نسخهٔ ۸ برنامه نصب را انجام دادم. نسخهٔ فعلی فقط در شبیه‌سازی آزمایش شده است.
 
 ## ۱. آماده‌سازی
 
@@ -77,7 +77,9 @@ bash ~/Downloads/mac-restore.sh
 <h2 dir="rtl" align="right">پرسش‌های رایج</h2>
 
 <details dir="rtl" align="right">
-<summary dir="rtl" align="right">این روش روی چه دستگاهی جواب داد؟</summary>
+<summary dir="rtl" align="right">تجربهٔ من از نصب <span dir="ltr">macOS 26.6.2</span> روی مک‌بوک ایر M4 با اوبونتو ۲۵٫۰۴</summary>
+
+<p dir="rtl" align="right">لپ‌تاپ <span dir="ltr">MSI Katana 15</span> را با فلش بوت کردم و گزینهٔ <strong dir="ltr">Try Ubuntu</strong> را زدم. بعد مک را با کابل USB-C مستقیم به لپ‌تاپ وصل کردم و با نسخهٔ ۸ اسکریپت، macOS را از روی فایل IPSW که قبلاً دانلود کرده بودم با موفقیت نصب کردم.</p>
 
 <table dir="rtl">
 <tr>
@@ -90,19 +92,19 @@ bash ~/Downloads/mac-restore.sh
 </tr>
 <tr>
 <td dir="rtl" align="right">لپ‌تاپ میزبان</td>
-<td dir="rtl" align="right">MSI Katana 15 B13VFK در حالت Try Ubuntu</td>
+<td dir="rtl" align="right"><span dir="ltr">MSI Katana 15 B13VFK</span></td>
 </tr>
 <tr>
 <td dir="rtl" align="right">فایل اوبونتو</td>
 <td dir="rtl" align="right"><code dir="ltr">ubuntu-25.04-desktop-amd64.iso</code></td>
 </tr>
 <tr>
-<td dir="rtl" align="right">فایل اپل</td>
+<td dir="rtl" align="right">فایل نصب مک</td>
 <td dir="rtl" align="right"><code dir="ltr">UniversalMac_26.6.2_25G83_Restore.ipsw</code> با حجم ۱۹٬۷۷۲٬۲۳۱٬۵۴۰ بایت</td>
 </tr>
 <tr>
-<td dir="rtl" align="right">نتیجه</td>
-<td dir="rtl" align="right">نصب موفق macOS 26.6.2 با بیلد <code dir="ltr">25G83</code></td>
+<td dir="rtl" align="right">سیستم‌عامل نصب‌شده</td>
+<td dir="rtl" align="right"><span dir="ltr">macOS 26.6.2</span> با بیلد <code dir="ltr">25G83</code></td>
 </tr>
 <tr>
 <td dir="rtl" align="right">اتصال</td>
