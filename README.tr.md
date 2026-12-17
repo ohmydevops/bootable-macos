@@ -2,7 +2,7 @@
 
 [English](README.md) · [فارسی](README.fa.md) · **Türkçe**
 
-![Turuncu bir USB-C kablosu, Ubuntu yüklü dizüstü bilgisayarla macOS geri yüklenen MacBook arasında bir köprü oluşturuyor.](docs/restore-bridge.jpg)
+![Ubuntu üzerinden macOS’i geri yükleme](docs/restore-macos.png)
 
 ## Kısaca
 

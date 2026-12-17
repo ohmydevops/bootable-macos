@@ -2,7 +2,7 @@
 
 **English** · [فارسی](README.fa.md) · [Türkçe](README.tr.md)
 
-![An orange USB-C cable forms a bridge between an Ubuntu laptop and a MacBook restoring macOS.](docs/restore-bridge.jpg)
+![Restore macOS from Ubuntu](docs/restore-macos.png)
 
 ## TL;DR
 

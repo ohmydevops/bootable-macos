@@ -4,7 +4,7 @@
 
 **فارسی** · [English](README.md) · [Türkçe](README.tr.md)
 
-![کابل نارنجی USB-C مثل یک پل، لپ‌تاپ اوبونتو را به مک‌بوک در حال نصب macOS وصل می‌کند.](docs/restore-bridge.jpg)
+![بازیابی macOS با اوبونتو](docs/restore-macos.png)
 
 ## خلاصه (TL;DR)
 
