@@ -77,8 +77,6 @@ I booted my MSI Katana 15 from a USB stick, chose **Try Ubuntu** and connected m
 | Installed OS | macOS 26.6.2 (build 25G83) |
 | USB | Direct USB-C data cable. DFU confirmed via Debug USB (KIS) during troubleshooting |
 
-[Ubuntu 25.04 is no longer supported](https://lists.ubuntu.com/archives/ubuntu-announce/2026-January/000320.html). Choose a supported release for a new attempt. I haven’t tested other models or releases.
-
 </details>
 
 <details>

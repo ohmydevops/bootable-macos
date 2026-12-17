@@ -77,8 +77,6 @@ MSI Katana 15’i USB bellekten başlattım, **Try Ubuntu** seçeneğini seçtim
 | Kurulan sistem | macOS 26.6.2 (derleme 25G83) |
 | USB | Doğrudan USB-C veri kablosuyla bağlandım. Sorunu araştırırken DFU modunu Debug USB (KIS) üzerinden doğruladım. |
 
-[Ubuntu 25.04 artık desteklenmiyor](https://lists.ubuntu.com/archives/ubuntu-announce/2026-January/000320.html). Yeni bir kurulum için desteklenen bir sürüm seçin. Başka model veya sürüm denemedim.
-
 </details>
 
 <details>

@@ -121,8 +121,6 @@ f=$(mktemp) && curl -fsSL -o "$f" \
 </tr>
 </table>
 
-[پشتیبانی اوبونتو ۲۵٫۰۴ تمام شده است](https://lists.ubuntu.com/archives/ubuntu-announce/2026-January/000320.html). برای شروع، نسخه‌ای را بگیرید که هنوز پشتیبانی می‌شود. نصب روی مدل‌ها و نسخه‌های دیگر را امتحان نکرده‌ام.
-
 </details>
 
 <details dir="rtl" align="right">
