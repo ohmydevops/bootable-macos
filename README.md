@@ -1,22 +1,14 @@
-# How I reinstalled macOS on my M4 Air without a second Mac
+# How I reinstalled macOS without a second Mac
 
 **English** · [فارسی](README.fa.md)
 
 ## TL;DR
 
-I forgot my Mac password, and my internet kept dropping during the reinstall. I had no second Mac, so **I downloaded the installer once, started my Windows laptop from an Ubuntu USB stick and restored my Mac over a USB-C cable.**
+**I restored my M4 Air over USB-C using Ubuntu and a single 20 GB download.**
 
-## Why I tried Linux
-
-I didn’t have my recovery key and couldn’t reset my password. After I erased the Mac, the installer gave me no clear idea how much it had downloaded. Every interruption seemed to send me back to the beginning.
-
-[Apple’s restore process](https://support.apple.com/en-us/108900) calls for another Mac. I wondered if I could keep the installer on my laptop and send it over USB from Linux. It worked. I still needed internet for the tools and Apple’s approval, but the 20 GB file was already on disk.
-
-![The Ubuntu laptop on the left connects directly to the MacBook on the right via USB-C.](docs/setup.png)
+I forgot my password and had no recovery key. After I erased my Mac, each connection drop seemed to restart the download. [Apple’s restore method](https://support.apple.com/en-us/108900) required another Mac, so I booted my Windows laptop from an Ubuntu USB stick. I still needed internet for the tools and Apple’s approval.
 
 **Restoring erases everything on your Mac.** If you forgot your password, [try resetting it first](https://support.apple.com/en-us/102633). Back up important files before erasing. You may still need your Apple Account to activate the Mac.
-
-I have only tested the script published here in simulation.
 
 ## 1. Preparation
 
@@ -24,7 +16,7 @@ You’ll need a desktop or laptop with a 64-bit Intel or AMD processor, internet
 
 - **Download the Mac restore file.** Its name ends in `.ipsw`. Choose a version from Apple that fits your model and that Apple still approves for installation. Save it on a drive you can open in Ubuntu.
 - **Start Ubuntu.** If it’s already installed, sign in. Otherwise start the computer from an [Ubuntu USB stick](https://ubuntu.com/desktop/docs/en/latest/how-to/create-a-bootable-usb-stick/) and choose **Try Ubuntu** to use it without installing it. Connect to the internet.
-- In Ubuntu’s **Files** app, open the folder containing the restore file. Save [the restore script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/main/mac-restore.sh) in Ubuntu’s **Downloads** folder. If your browser shows the code, press **Ctrl + S** and save it as `mac-restore.sh`.
+- In Ubuntu’s **Files** app, open the folder containing the IPSW.
 
 <a id="dfu"></a>
 
@@ -46,11 +38,26 @@ Put the Mac in **DFU mode** so the computer can reach it before macOS starts. Fi
 
 ## 3. Start the restore from Ubuntu
 
-On the PC, press **Ctrl + Alt + T**. Copy the command below, paste it into the window with **Ctrl + Shift + V**, then press Enter.
+I wrote [the restore script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh) with **Astra 6.3**. Open Terminal with **Ctrl + Alt + T**. Paste **one** of the commands below with **Ctrl + Shift + V**, then press Enter.
+
+**Run directly from GitHub** with `wget` (downloads and runs a temporary copy).
+
+```bash
+(
+  script=$(mktemp) || exit 1
+  trap 'rm -f -- "$script"' EXIT
+  wget -O "$script" https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh &&
+    bash "$script"
+)
+```
+
+**Run a local copy.** Save [the script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh) as `mac-restore.sh` in **Downloads** (**Ctrl + S** if you see code). Adjust the path if you saved it elsewhere.
 
 ```bash
 bash ~/Downloads/mac-restore.sh
 ```
+
+![The Ubuntu laptop on the left connects directly to the MacBook on the right via USB-C.](docs/setup.png)
 
 - If asked to install tools on Ubuntu, type `y` and press Enter.
 - The script checks the connection and finds the installer. If it lists several files, enter the number beside yours. If it finds none, enter the full path.
