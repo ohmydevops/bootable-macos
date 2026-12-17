@@ -44,13 +44,6 @@ Her iki bilgisayarı da güç kaynağına bağlayın. Diğer Apple aygıtların�
 bash ~/Downloads/mac-restore.sh
 ```
 
-Veya doğrudan `curl` ile çalıştırın.
-
-```bash
-f=$(mktemp) && curl -fsSL -o "$f" \
-  https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh && bash "$f"
-```
-
 ![Soldaki Ubuntu bilgisayarı sağdaki MacBook’a doğrudan USB-C kablosuyla bağlı.](docs/setup.png)
 
 - Ubuntu’ya araçların kurulması için onay istenirse `y` yazıp Enter’a basın.

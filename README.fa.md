@@ -52,21 +52,6 @@
 bash ~/Downloads/mac-restore.sh
 ```
 
-</div>
-
-<div dir="rtl" align="right">
-
-یا مستقیم با <code dir="ltr">curl</code> اجرا کنید.
-
-</div>
-
-<div dir="ltr" align="left">
-
-```bash
-f=$(mktemp) && curl -fsSL -o "$f" \
-  https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh && bash "$f"
-```
-
 ![لپ‌تاپ سمت چپ با کابل USB-C به مک‌بوک سمت راست وصل است.](docs/setup.png)
 
 </div>
