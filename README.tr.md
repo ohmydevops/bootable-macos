@@ -8,7 +8,7 @@
 
 Parolamı unutmuştum ve kurtarma anahtarım yoktu. Mac’i sildikten sonra internet her kesildiğinde indirme başa dönüyor gibiydi. [Apple’ın yöntemi](https://support.apple.com/en-us/108900) ikinci bir Mac gerektiriyordu. Ben de Windows yüklü dizüstü bilgisayarımı bir Ubuntu USB belleğinden başlattım. Araçları indirmek ve Apple’dan onay almak için yine internet gerekiyordu.
 
-**Bu işlem Mac’inizdeki tüm verileri siler.** Parolanızı unuttuysanız önce [parolanızı sıfırlamayı deneyin](https://support.apple.com/en-us/102633). Mac’i yeniden etkinleştirmek için Apple Hesabınız gerekebilir.
+**Bu işlem Mac’inizdeki tüm verileri siler.** Parolanızı unuttuysanız önce [parolanızı sıfırlamayı deneyin](https://support.apple.com/en-us/102633).
 
 ## 1. Hazırlık
 

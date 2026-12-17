@@ -8,7 +8,7 @@
 
 I forgot my password and had no recovery key. After I erased my Mac, each connection drop seemed to restart the download. [Apple’s restore method](https://support.apple.com/en-us/108900) required another Mac, so I booted my Windows laptop from an Ubuntu USB stick. I still needed internet for the tools and Apple’s approval.
 
-**Restoring erases everything on your Mac.** If you forgot your password, [try resetting it first](https://support.apple.com/en-us/102633). You may still need your Apple Account to activate the Mac.
+**Restoring erases everything on your Mac.** If you forgot your password, [try resetting it first](https://support.apple.com/en-us/102633).
 
 ## 1. Preparation
 
