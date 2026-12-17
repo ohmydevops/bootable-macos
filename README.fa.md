@@ -42,28 +42,7 @@
 
 ## ۳. شروع نصب از اوبونتو
 
-[اسکریپت ریستور](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh) را با کمک <strong dir="ltr">Astra 6.3</strong> نوشتم. ترمینال را با <code dir="ltr">Ctrl + Alt + T</code> باز کنید. دستور **یکی از دو روش** را با <code dir="ltr">Ctrl + Shift + V</code> بچسبانید و اینتر بزنید.
-
-**اجرای مستقیم از گیت‌هاب** با <code dir="ltr">wget</code> که فایل را موقتاً دانلود و اجرا می‌کند.
-
-</div>
-
-<div dir="ltr" align="left">
-
-```bash
-(
-  script=$(mktemp) || exit 1
-  trap 'rm -f -- "$script"' EXIT
-  wget -O "$script" https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh &&
-    bash "$script"
-)
-```
-
-</div>
-
-<div dir="rtl" align="right">
-
-**اجرای فایل محلی** — [اسکریپت](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh) را با نام <code dir="ltr">mac-restore.sh</code> در پوشهٔ **Downloads** ذخیره کنید. اگر کد را دیدید، <code dir="ltr">Ctrl + S</code> بزنید. اگر فایل جای دیگری است، مسیر دستور را تغییر دهید.
+[اسکریپت را دانلود کنید](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh)، به پوشهٔ <code dir="ltr">~/Downloads</code> در اوبونتوی لایو منتقل کنید و اجرا کنید.
 
 </div>
 
@@ -71,6 +50,21 @@
 
 ```bash
 bash ~/Downloads/mac-restore.sh
+```
+
+</div>
+
+<div dir="rtl" align="right">
+
+یا مستقیم با <code dir="ltr">curl</code> اجرا کنید.
+
+</div>
+
+<div dir="ltr" align="left">
+
+```bash
+f=$(mktemp) && curl -fsSL -o "$f" \
+  https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh && bash "$f"
 ```
 
 ![لپ‌تاپ سمت چپ با کابل USB-C به مک‌بوک سمت راست وصل است.](docs/setup.png)
@@ -94,7 +88,7 @@ bash ~/Downloads/mac-restore.sh
 <details dir="rtl" align="right">
 <summary dir="rtl" align="right">تجربهٔ من از نصب <span dir="ltr">macOS 26.6.2</span> روی مک‌بوک ایر M4 با اوبونتو ۲۵٫۰۴</summary>
 
-<p dir="rtl" align="right">لپ‌تاپ <span dir="ltr">MSI Katana 15</span> را با فلش بوت کردم و گزینهٔ <strong dir="ltr">Try Ubuntu</strong> را زدم. بعد مک را با کابل USB-C مستقیم به لپ‌تاپ وصل کردم و با اجرای اسکریپت، macOS را از روی فایل IPSW که قبلاً دانلود کرده بودم با موفقیت نصب کردم.</p>
+<p dir="rtl" align="right">لپ‌تاپ <span dir="ltr">MSI Katana 15</span> را با فلش بوت کردم و گزینهٔ <strong dir="ltr">Try Ubuntu</strong> را زدم. بعد مک را با کابل USB-C مستقیم به لپ‌تاپ وصل کردم و با اجرای اسکریپتی که با کمک <strong dir="ltr">Astra 6.3</strong> نوشتم، macOS را از روی فایل IPSW که قبلاً دانلود کرده بودم با موفقیت نصب کردم.</p>
 
 <table dir="rtl">
 <tr>

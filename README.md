@@ -38,23 +38,17 @@ Put the Mac in **DFU mode** so the computer can reach it before macOS starts. Fi
 
 ## 3. Start the restore from Ubuntu
 
-I wrote [the restore script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh) with **Astra 6.3**. Open Terminal with **Ctrl + Alt + T**. Paste **one** of the commands below with **Ctrl + Shift + V**, then press Enter.
-
-**Run directly from GitHub** with `wget` (downloads and runs a temporary copy).
-
-```bash
-(
-  script=$(mktemp) || exit 1
-  trap 'rm -f -- "$script"' EXIT
-  wget -O "$script" https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh &&
-    bash "$script"
-)
-```
-
-**Run a local copy.** Save [the script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh) as `mac-restore.sh` in **Downloads** (**Ctrl + S** if you see code). Adjust the path if you saved it elsewhere.
+[Download the script](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh), copy it to `~/Downloads` in Ubuntu Live and run it.
 
 ```bash
 bash ~/Downloads/mac-restore.sh
+```
+
+Or run it directly with `curl`.
+
+```bash
+f=$(mktemp) && curl -fsSL -o "$f" \
+  https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh && bash "$f"
 ```
 
 ![The Ubuntu laptop on the left connects directly to the MacBook on the right via USB-C.](docs/setup.png)
@@ -72,7 +66,7 @@ Keep power and USB connected until the program finishes and the Mac shows the se
 <details>
 <summary>How I restored macOS 26.6.2 on my M4 MacBook Air using Ubuntu 25.04</summary>
 
-I booted my MSI Katana 15 from a USB stick, chose **Try Ubuntu** and connected my Mac directly over USB-C. I then ran my script to restore macOS from a local IPSW file.
+I booted my MSI Katana 15 from a USB stick, chose **Try Ubuntu** and connected my Mac directly over USB-C. I then ran the script I wrote with **Astra 6.3** to restore macOS from a local IPSW file.
 
 | Component | What I used |
 | --- | --- |

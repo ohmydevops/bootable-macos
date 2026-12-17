@@ -38,23 +38,17 @@ Her iki bilgisayarı da güç kaynağına bağlayın. Diğer Apple aygıtların�
 
 ## 3. Geri yüklemeyi Ubuntu’dan başlatın
 
-[Geri yükleme betiğini](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh) **Astra 6.3** yardımıyla yazdım. **Ctrl + Alt + T** ile terminali açın. Aşağıdaki komutlardan **yalnızca birini** **Ctrl + Shift + V** ile yapıştırıp Enter’a basın.
-
-**Doğrudan GitHub’dan çalıştırın.** Bu komut `wget` ile geçici bir kopya indirip çalıştırır.
-
-```bash
-(
-  script=$(mktemp) || exit 1
-  trap 'rm -f -- "$script"' EXIT
-  wget -O "$script" https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh &&
-    bash "$script"
-)
-```
-
-**Yerel bir kopya çalıştırın.** [Betiği](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh) **İndirilenler** klasörüne `mac-restore.sh` adıyla kaydedin. Kod açılırsa **Ctrl + S** tuşlarına basın. Klasörünüzün adı veya konumu farklıysa komuttaki yolu değiştirin.
+[Betiği indirin](https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh), Ubuntu Live’da `~/Downloads` klasörüne kopyalayıp çalıştırın.
 
 ```bash
 bash ~/Downloads/mac-restore.sh
+```
+
+Veya doğrudan `curl` ile çalıştırın.
+
+```bash
+f=$(mktemp) && curl -fsSL -o "$f" \
+  https://raw.githubusercontent.com/ohmydevops/bootable-macos/ae7b1afa5bd949eb1c2a0d9e9e11123743a15cbf/mac-restore.sh && bash "$f"
 ```
 
 ![Soldaki Ubuntu bilgisayarı sağdaki MacBook’a doğrudan USB-C kablosuyla bağlı.](docs/setup.png)
@@ -72,7 +66,7 @@ Program bitene ve Mac’te kurulum ekranı görünene kadar güç ve USB kablola
 <details>
 <summary>Ubuntu 25.04 ile M4 MacBook Air’ime macOS 26.6.2’yi nasıl kurdum?</summary>
 
-MSI Katana 15’i USB bellekten başlattım, **Try Ubuntu** seçeneğini seçtim ve Mac’i doğrudan USB-C kablosuyla bağladım. Ardından betiği çalıştırıp diskimdeki IPSW dosyasından macOS’i yeniden kurdum.
+MSI Katana 15’i USB bellekten başlattım, **Try Ubuntu** seçeneğini seçtim ve Mac’i doğrudan USB-C kablosuyla bağladım. Ardından **Astra 6.3** yardımıyla yazdığım betiği çalıştırıp diskimdeki IPSW dosyasından macOS’i yeniden kurdum.
 
 | Bileşen | Kullandığım donanım ve yazılım |
 | --- | --- |
