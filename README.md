@@ -1,6 +1,6 @@
 # How I reinstalled macOS without a second Mac
 
-**English** · [فارسی](README.fa.md)
+**English** · [فارسی](README.fa.md) · [Türkçe](README.tr.md)
 
 ## TL;DR
 
@@ -8,13 +8,13 @@
 
 I forgot my password and had no recovery key. After I erased my Mac, each connection drop seemed to restart the download. [Apple’s restore method](https://support.apple.com/en-us/108900) required another Mac, so I booted my Windows laptop from an Ubuntu USB stick. I still needed internet for the tools and Apple’s approval.
 
-**Restoring erases everything on your Mac.** If you forgot your password, [try resetting it first](https://support.apple.com/en-us/102633). Back up important files before erasing. You may still need your Apple Account to activate the Mac.
+**Restoring erases everything on your Mac.** If you forgot your password, [try resetting it first](https://support.apple.com/en-us/102633). You may still need your Apple Account to activate the Mac.
 
 ## 1. Preparation
 
 You’ll need a desktop or laptop with a 64-bit Intel or AMD processor, internet access and a USB-C cable that supports both charging and data. The restore runs in Ubuntu.
 
-- **Download the Mac restore file.** Its name ends in `.ipsw`. Choose a version from Apple that fits your model and that Apple still approves for installation. Save it on a drive you can open in Ubuntu.
+- **Download the Mac restore file.** Choose an `.ipsw` that Apple still signs for your model and save it on a drive Ubuntu can access. On my 13-inch M4 MacBook Air, I used [macOS Tahoe 26.6.2 (25G83) from Apple, 19.8 GB](https://updates.cdn-apple.com/2026SummerFCS/fullrestores/140-75212/A2A24B94-1FC1-45A3-93F7-C51B02AF1F4D/UniversalMac_26.6.2_25G83_Restore.ipsw).
 - **Start Ubuntu.** If it’s already installed, sign in. Otherwise start the computer from an [Ubuntu USB stick](https://ubuntu.com/desktop/docs/en/latest/how-to/create-a-bootable-usb-stick/) and choose **Try Ubuntu** to use it without installing it. Connect to the internet.
 - In Ubuntu’s **Files** app, open the folder containing the IPSW.
 
@@ -120,3 +120,7 @@ The script compares the filename with the version and build inside the IPSW. If 
 From the repository root on Linux, run `bash tests/run.sh`. Requires Bash, Python 3, GNU coreutils and util-linux. The tests use tiny local fixtures and stand-in USB and restore tools.
 
 </details>
+
+## For next time
+
+Once you can sign in again, set up automatic backups with Time Machine. If you use a FileVault recovery key, keep a copy somewhere secure outside your Mac.
