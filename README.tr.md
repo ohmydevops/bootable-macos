@@ -2,6 +2,8 @@
 
 [English](README.md) · [فارسی](README.fa.md) · **Türkçe**
 
+![Turuncu bir USB-C kablosu, Ubuntu yüklü dizüstü bilgisayarla macOS geri yüklenen MacBook arasında bir köprü oluşturuyor.](docs/restore-bridge.jpg)
+
 ## Kısaca
 
 **20 GB’lık dosyayı bir kez indirdim ve Ubuntu üzerinden USB-C kablosuyla M4 MacBook Air’ime macOS’i yeniden kurdum.**
