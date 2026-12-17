@@ -8,7 +8,7 @@
 
 **20 GB’lık dosyayı bir kez indirdim ve Ubuntu üzerinden USB-C kablosuyla M4 MacBook Air’ime macOS’i yeniden kurdum.**
 
-Parolamı unutmuştum ve kurtarma anahtarım yoktu. Mac’i sildikten sonra internet her kesildiğinde indirme başa dönüyor gibiydi. [Apple’ın yöntemi](https://support.apple.com/en-us/108900) ikinci bir Mac gerektiriyordu. Ben de Windows yüklü dizüstü bilgisayarımı bir Ubuntu USB belleğinden başlattım.
+Mac’imde FileVault açıktı ve diskim şifrelenmişti. Parolamı unutmuştum ve kurtarma anahtarım yoktu. Mac’i sildikten sonra internet her kesildiğinde indirme başa dönüyor gibiydi. [Apple’ın yöntemi](https://support.apple.com/en-us/108900) ikinci bir Mac gerektiriyordu. Ben de Windows yüklü dizüstü bilgisayarımı bir Ubuntu USB belleğinden başlattım.
 
 **Bu işlem Mac’inizdeki tüm verileri siler.** Parolanızı unuttuysanız önce [parolanızı sıfırlamayı deneyin](https://support.apple.com/en-us/102633).
 
